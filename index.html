@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-slate-900 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculatrice Tarif Ambulance & VSL</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="h-full flex flex-col justify-between bg-slate-900">
+
+  <div class="max-w-3xl mx-auto w-full p-4 sm:p-6 lg:p-8 space-y-6">
+    
+    <!-- En-tête avec sélecteur Slide Ambulance / VSL -->
+    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+      <div class="flex items-center space-x-3">
+        <div id="headerIconBox" class="w-12 h-12 shrink-0 rounded-xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400 shadow-lg shadow-blue-500/10 transition-colors duration-300">
+          <!-- Icône dynamique injectée en JS -->
+        </div>
+        <div>
+          <h1 id="headerTitle" class="text-xl font-bold text-white">Calculatrice Tarif Ambulance</h1>
+          <p class="text-xs text-slate-400">Estimation rapide du coût de transport (Bosquet Kévin)</p>
+        </div>
+      </div>
+
+      <!-- Bouton Slide Véhicule -->
+      <div class="relative bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center w-full sm:w-64 shrink-0 h-12 select-none shadow-inner">
+        <!-- Pilule coulissante -->
+        <div id="slidePill" class="absolute top-1 left-1 bottom-1 w-[calc(50%-4px)] bg-blue-600 rounded-lg shadow-md transition-all duration-300 ease-out"></div>
+        
+        <!-- Option Ambulance -->
+        <button type="button" id="btnModeAmbulance" class="relative z-10 w-1/2 h-full flex items-center justify-center space-x-2 text-sm font-semibold text-white transition-colors duration-300">
+          <!-- SVG Ambulance -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 10H6"/>
+            <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
+            <path d="M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 16.382 8H14"/>
+            <path d="M8 8v4"/>
+            <circle cx="17" cy="18" r="2"/>
+            <circle cx="7" cy="18" r="2"/>
+          </svg>
+          <span>Ambulance</span>
+        </button>
+
+        <!-- Option VSL -->
+        <button type="button" id="btnModeVsl" class="relative z-10 w-1/2 h-full flex items-center justify-center space-x-2 text-sm font-semibold text-slate-400 hover:text-slate-200 transition-colors duration-300">
+          <!-- SVG VSL (Voiture Sanitaire) -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+            <circle cx="7" cy="17" r="2"/>
+            <path d="M9 17h6"/>
+            <circle cx="17" cy="17" r="2"/>
+            <path d="M10 4v2"/>
+            <path d="M9 5h2"/>
+          </svg>
+          <span>VSL</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Section principale -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+      
+      <!-- Saisie -->
+      <main class="md:col-span-7 bg-slate-800/50 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-6">
+        
+        <!-- Sélection du Trajet -->
+        <div class="space-y-4 bg-slate-900/40 p-4 rounded-xl border border-slate-700/50">
+          <h3 id="routeTitle" class="text-sm font-medium text-blue-400 flex items-center space-x-2 transition-colors">
+            <i class="fa-solid fa-route"></i>
+            <span>Trajet prédéfini</span>
+          </h3>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="departSelect" class="block text-xs font-medium text-slate-400 mb-1.5">Au départ de :</label>
+              <select id="departSelect" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 transition">
+                <option value="">-- Choisir --</option>
+                <option value="Moutiers">Moûtiers</option>
+                <option value="Valmorel">Valmorel</option>
+                <option value="Champagny">Champagny</option>
+                <option value="Pralognan">Pralognan</option>
+                <option value="Les saisies">Les Saisies</option>
+                <option value="Flumet">Flumet</option>
+                <option value="Méribel centre">Méribel Centre</option>
+                <option value="Méribel Mottaret">Méribel Mottaret</option>
+                <option value="Bozel">Bozel</option>
+                <option value="Courchevel 1550">Courchevel 1550</option>
+                <option value="Courchevel 1650">Courchevel 1650</option>
+                <option value="Courchevel 1850">Courchevel 1850</option>
+                <option value="Les Menuires">Les Menuires</option>
+                <option value="Val-Thorens">Val-Thorens</option>
+              </select>
+            </div>
+            
+            <div>
+              <label for="arriveeSelect" class="block text-xs font-medium text-slate-400 mb-1.5">Jusqu'à :</label>
+              <select id="arriveeSelect" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 transition">
+                <option value="">-- Choisir --</option>
+                <option value="CH Albertville">CH Albertville</option>
+                <option value="CH Chambery">CH Chambéry</option>
+                <option value="Medipole">Médipôle</option>
+                <option value="CH Bourg Saint Maurice">CH Bourg Saint Maurice</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Distance -->
+        <div>
+          <label for="distanceInput" class="block text-sm font-medium text-slate-300 mb-2 flex justify-between">
+            <span>Distance du trajet</span>
+            <span class="text-xs text-slate-500">(Saisie manuelle possible)</span>
+          </label>
+          <div class="relative">
+            <input type="number" id="distanceInput" min="0" step="0.1" value="0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition">
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-medium">km</span>
+          </div>
+        </div>
+
+        <!-- Créneau Tarifaire -->
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-3">Créneau tarifaire</label>
+          <div class="grid grid-cols-1 gap-2.5">
+            
+            <button type="button" data-rate="jour" class="rate-btn h-[62px] bg-blue-600/20 border-2 border-blue-500 text-white rounded-xl px-3 flex items-center justify-between transition">
+              <div class="flex items-center space-x-3">
+                <i class="fa-solid fa-sun text-amber-400 text-lg w-6 text-center"></i>
+                <div class="text-left">
+                  <span class="font-semibold text-sm block">Jour (08h - 20h)</span>
+                  <span id="subLabelJour" class="text-[11px] text-slate-400 block">100,00 € forfait + 6,00 €/km</span>
+                </div>
+              </div>
+            </button>
+
+            <button type="button" data-rate="weekend" class="rate-btn h-[62px] bg-slate-900 border border-slate-700 text-slate-400 hover:border-slate-600 rounded-xl px-3 flex items-center justify-between transition">
+              <div class="flex items-center space-x-3">
+                <i class="fa-solid fa-calendar-week text-emerald-400 text-lg w-6 text-center"></i>
+                <div class="text-left">
+                  <span class="font-semibold text-sm block">Week-end & Férié</span>
+                  <span id="subLabelWeekend" class="text-[11px] text-slate-400 block">150,00 € forfait + 9,00 €/km</span>
+                </div>
+              </div>
+            </button>
+
+            <button type="button" data-rate="nuit" class="rate-btn h-[62px] bg-slate-900 border border-slate-700 text-slate-400 hover:border-slate-600 rounded-xl px-3 flex items-center justify-between transition">
+              <div class="flex items-center space-x-3">
+                <i class="fa-solid fa-moon text-indigo-400 text-lg w-6 text-center"></i>
+                <div class="text-left">
+                  <span class="font-semibold text-sm block">Nuit (20h - 08h)</span>
+                  <span id="subLabelNuit" class="text-[11px] text-slate-400 block">175,00 € forfait + 10,50 €/km</span>
+                </div>
+              </div>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Suppléments -->
+        <div class="pt-2 border-t border-slate-700/50">
+          <label class="block text-sm font-medium text-slate-300 mb-3">Suppléments</label>
+          <div id="supplementsContainer" class="flex flex-col gap-2.5">
+            
+            <!-- 1. Forfait engagement -->
+            <label class="order-1 flex items-center justify-between p-3 bg-slate-900/60 border border-slate-700/60 rounded-xl cursor-pointer hover:border-slate-600 transition">
+              <div class="flex items-center space-x-3">
+                <input type="checkbox" id="checkEngagement" class="w-4 h-4 rounded bg-slate-800 border-slate-600 text-blue-600 focus:ring-blue-500 focus:ring-offset-slate-900">
+                <span class="text-sm font-medium text-slate-200">Forfait engagement</span>
+              </div>
+              <span id="badgeEngagement" class="text-xs font-semibold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">+50,00 €</span>
+            </label>
+
+            <!-- 2. Supplément SAMU (Uniquement Ambulance) -->
+            <label id="samuWrapper" class="order-2 flex items-center justify-between p-3 bg-slate-900/60 border border-slate-700/60 rounded-xl cursor-pointer hover:border-slate-600 transition">
+              <div class="flex items-center space-x-3">
+                <input type="checkbox" id="checkSamu" class="w-4 h-4 rounded bg-slate-800 border-slate-600 text-blue-600 focus:ring-blue-500 focus:ring-offset-slate-900">
+                <span class="text-sm font-medium text-slate-200">Supplément SAMU</span>
+              </div>
+              <span class="text-xs font-semibold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">+50,00 €</span>
+            </label>
+
+            <!-- 3. Péage (Albe / Chambé) -->
+            <label class="order-3 flex items-center justify-between p-3 bg-slate-900/60 border border-slate-700/60 rounded-xl cursor-pointer hover:border-slate-600 transition">
+              <div class="flex items-center space-x-3">
+                <input type="checkbox" id="checkPeage" class="w-4 h-4 rounded bg-slate-800 border-slate-600 text-blue-600 focus:ring-blue-500 focus:ring-offset-slate-900">
+                <span class="text-sm font-medium text-slate-200">Péage (Albe / Chambé)</span>
+              </div>
+              <span id="badgePeage" class="text-xs font-semibold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">+6,10 €</span>
+            </label>
+
+          </div>
+        </div>
+
+      </main>
+
+      <!-- Résultat -->
+      <aside id="resultCard" class="md:col-span-5 flex flex-col justify-start bg-slate-800/80 border border-blue-500/20 rounded-2xl p-6 shadow-xl transition-colors duration-300">
+        
+        <div class="space-y-5">
+          <div class="flex items-center justify-between min-h-[26px]">
+            <span id="vehicleBadge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-blue-500/10 text-blue-400 border border-blue-500/20">
+              Ambulance
+            </span>
+            <span id="rateBadge" class="text-xs bg-amber-500/10 text-amber-400 border border-amber-500/20 font-medium px-2.5 py-1 rounded-full">
+              Jour (08h - 20h)
+            </span>
+          </div>
+
+          <div class="space-y-1">
+            <div id="totalPrice" class="text-4xl sm:text-5xl font-extrabold text-blue-400 tracking-tight tabular-nums transition-colors duration-300">
+              100,00 €
+            </div>
+            <p class="text-xs text-slate-400">Total calculé</p>
+          </div>
+
+          <!-- Détails -->
+          <div class="space-y-2.5 pt-4 border-t border-slate-700/60 text-sm">
+            <div class="flex justify-between text-slate-300">
+              <span class="text-slate-400">Forfait fixe :</span>
+              <span id="detailBase" class="font-medium text-white tabular-nums">100,00 €</span>
+            </div>
+            <div class="flex justify-between text-slate-300">
+              <span class="text-slate-400">Distance (<span id="detailKmQty">0</span> km) :</span>
+              <span id="detailKmCost" class="font-medium text-white tabular-nums">0,00 €</span>
+            </div>
+            <div class="text-[11px] text-slate-500 text-right tabular-nums">
+              (<span id="detailKmRate">6,00</span> € / km)
+            </div>
+
+            <div id="detailSupplementsRow" class="hidden pt-2 border-t border-slate-700/40 flex flex-col gap-1.5">
+              <div id="detailEngagementRow" class="hidden order-1 flex justify-between text-blue-300 text-xs">
+                <span>Forfait engagement :</span>
+                <span class="font-medium tabular-nums">+50,00 €</span>
+              </div>
+              <div id="detailSamuRow" class="hidden order-2 flex justify-between text-blue-300 text-xs">
+                <span>Supplément SAMU :</span>
+                <span class="font-medium tabular-nums">+50,00 €</span>
+              </div>
+              <div id="detailPeageRow" class="hidden order-3 flex justify-between text-blue-300 text-xs">
+                <span>Péage (Albe / Chambé) :</span>
+                <span class="font-medium tabular-nums">+6,10 €</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+
+    </div>
+
+  </div>
+
+  <script>
+    // Dictionnaire des distances exactes (identique pour Ambulance et VSL)
+    const DISTANCES = {
+      "Moutiers": { "CH Albertville": 30, "CH Chambery": 79, "Medipole": 72, "CH Bourg Saint Maurice": 26 },
+      "Valmorel": { "CH Albertville": 39, "CH Chambery": 88, "Medipole": 81, "CH Bourg Saint Maurice": 43 },
+      "Champagny": { "CH Albertville": 47, "CH Chambery": 96, "Medipole": 89, "CH Bourg Saint Maurice": 44 },
+      "Pralognan": { "CH Albertville": 55, "CH Chambery": 104, "Medipole": 98, "CH Bourg Saint Maurice": 53 },
+      "Les saisies": { "CH Albertville": 35, "CH Chambery": 86, "Medipole": 79, "CH Bourg Saint Maurice": 86 },
+      "Flumet": { "CH Albertville": 26, "CH Chambery": 75, "Medipole": 69, "CH Bourg Saint Maurice": 76 },
+      "Méribel centre": { "CH Albertville": 47, "CH Chambery": 95, "Medipole": 89, "CH Bourg Saint Maurice": 44 },
+      "Méribel Mottaret": { "CH Albertville": 50, "CH Chambery": 99, "Medipole": 93, "CH Bourg Saint Maurice": 48 },
+      "Bozel": { "CH Albertville": 42, "CH Chambery": 91, "Medipole": 85, "CH Bourg Saint Maurice": 40 },
+      "Courchevel 1550": { "CH Albertville": 47, "CH Chambery": 96, "Medipole": 89, "CH Bourg Saint Maurice": 45 },
+      "Courchevel 1650": { "CH Albertville": 50, "CH Chambery": 98, "Medipole": 91, "CH Bourg Saint Maurice": 47 },
+      "Courchevel 1850": { "CH Albertville": 53, "CH Chambery": 102, "Medipole": 95, "CH Bourg Saint Maurice": 50 },
+      "Les Menuires": { "CH Albertville": 56, "CH Chambery": 105, "Medipole": 98, "CH Bourg Saint Maurice": 55 },
+      "Val-Thorens": { "CH Albertville": 66, "CH Chambery": 115, "Medipole": 108, "CH Bourg Saint Maurice": 65 }
+    };
+
+    // Grilles tarifaires par véhicule
+    const PRICING = {
+      ambulance: {
+        title: "Calculatrice Tarif Ambulance",
+        badge: "Ambulance",
+        hasSamu: true,
+        accent: "blue",
+        iconSvg: `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10H6"/><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 16.382 8H14"/><path d="M8 8v4"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>`,
+        rates: {
+          jour: { base: 100.00, km: 6.00, label: 'Jour (08h - 20h)', badge: 'bg-amber-500/10 text-amber-400 border-amber-500/20' },
+          weekend: { base: 150.00, km: 9.00, label: 'Week-end & Férié', badge: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
+          nuit: { base: 175.00, km: 10.50, label: 'Nuit (20h - 08h)', badge: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' }
+        }
+      },
+      vsl: {
+        title: "Calculatrice Tarif VSL",
+        badge: "VSL",
+        hasSamu: false,
+        accent: "teal",
+        iconSvg: `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/><path d="M10 4v2"/><path d="M9 5h2"/></svg>`,
+        rates: {
+          jour: { base: 30.00, km: 3.00, label: 'Jour (08h - 20h)', badge: 'bg-amber-500/10 text-amber-400 border-amber-500/20' },
+          weekend: { base: 45.00, km: 4.50, label: 'Week-end & Férié', badge: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
+          nuit: { base: 52.50, km: 5.25, label: 'Nuit (20h - 08h)', badge: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' }
+        }
+      }
+    };
+
+    let currentMode = 'ambulance';
+    let selectedRateKey = 'jour';
+
+    // Éléments DOM
+    const slidePill = document.getElementById('slidePill');
+    const btnModeAmbulance = document.getElementById('btnModeAmbulance');
+    const btnModeVsl = document.getElementById('btnModeVsl');
+    const headerIconBox = document.getElementById('headerIconBox');
+    const headerTitle = document.getElementById('headerTitle');
+    const routeTitle = document.getElementById('routeTitle');
+
+    const subLabelJour = document.getElementById('subLabelJour');
+    const subLabelWeekend = document.getElementById('subLabelWeekend');
+    const subLabelNuit = document.getElementById('subLabelNuit');
+
+    const departSelect = document.getElementById('departSelect');
+    const arriveeSelect = document.getElementById('arriveeSelect');
+    const distanceInput = document.getElementById('distanceInput');
+    const rateBtns = document.querySelectorAll('.rate-btn');
+    
+    const checkEngagement = document.getElementById('checkEngagement');
+    const checkSamu = document.getElementById('checkSamu');
+    const checkPeage = document.getElementById('checkPeage');
+    const samuWrapper = document.getElementById('samuWrapper');
+    const badgeEngagement = document.getElementById('badgeEngagement');
+    const badgePeage = document.getElementById('badgePeage');
+
+    const resultCard = document.getElementById('resultCard');
+    const vehicleBadge = document.getElementById('vehicleBadge');
+    const totalPriceEl = document.getElementById('totalPrice');
+    const rateBadgeEl = document.getElementById('rateBadge');
+    const detailBaseEl = document.getElementById('detailBase');
+    const detailKmQtyEl = document.getElementById('detailKmQty');
+    const detailKmCostEl = document.getElementById('detailKmCost');
+    const detailKmRateEl = document.getElementById('detailKmRate');
+    
+    const detailSupplementsRow = document.getElementById('detailSupplementsRow');
+    const detailEngagementRow = document.getElementById('detailEngagementRow');
+    const detailSamuRow = document.getElementById('detailSamuRow');
+    const detailPeageRow = document.getElementById('detailPeageRow');
+
+    function formatEuro(val) {
+      return val.toFixed(2).replace('.', ',') + ' €';
+    }
+
+    // Basculer entre Ambulance et VSL
+    function setMode(mode) {
+      currentMode = mode;
+      const config = PRICING[mode];
+      const isVsl = mode === 'vsl';
+
+      // Animation de la pilule slide
+      if (isVsl) {
+        slidePill.style.transform = 'translateX(100%)';
+        slidePill.classList.replace('bg-blue-600', 'bg-teal-600');
+        btnModeVsl.classList.replace('text-slate-400', 'text-white');
+        btnModeVsl.classList.remove('hover:text-slate-200');
+        btnModeAmbulance.classList.replace('text-white', 'text-slate-400');
+        btnModeAmbulance.classList.add('hover:text-slate-200');
+      } else {
+        slidePill.style.transform = 'translateX(0%)';
+        slidePill.classList.replace('bg-teal-600', 'bg-blue-600');
+        btnModeAmbulance.classList.replace('text-slate-400', 'text-white');
+        btnModeAmbulance.classList.remove('hover:text-slate-200');
+        btnModeVsl.classList.replace('text-white', 'text-slate-400');
+        btnModeVsl.classList.add('hover:text-slate-200');
+      }
+
+      // Mise à jour en-tête et couleurs thématiques
+      headerIconBox.innerHTML = config.iconSvg;
+      headerTitle.textContent = config.title;
+      vehicleBadge.textContent = config.badge;
+
+      if (isVsl) {
+        headerIconBox.className = "w-12 h-12 shrink-0 rounded-xl bg-teal-600/20 border border-teal-500/30 flex items-center justify-center text-teal-400 shadow-lg shadow-teal-500/10 transition-colors duration-300";
+        routeTitle.className = "text-sm font-medium text-teal-400 flex items-center space-x-2 transition-colors";
+        badgeEngagement.className = "text-xs font-semibold text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded border border-teal-500/20";
+        badgePeage.className = "text-xs font-semibold text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded border border-teal-500/20";
+        resultCard.className = "md:col-span-5 flex flex-col justify-start bg-slate-800/80 border border-teal-500/20 rounded-2xl p-6 shadow-xl transition-colors duration-300";
+        vehicleBadge.className = "text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-teal-500/10 text-teal-400 border border-teal-500/20";
+        totalPriceEl.className = "text-4xl sm:text-5xl font-extrabold text-teal-400 tracking-tight tabular-nums transition-colors duration-300";
+        detailEngagementRow.className = "order-1 flex justify-between text-teal-300 text-xs";
+        detailPeageRow.className = "order-3 flex justify-between text-teal-300 text-xs";
+      } else {
+        headerIconBox.className = "w-12 h-12 shrink-0 rounded-xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400 shadow-lg shadow-blue-500/10 transition-colors duration-300";
+        routeTitle.className = "text-sm font-medium text-blue-400 flex items-center space-x-2 transition-colors";
+        badgeEngagement.className = "text-xs font-semibold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20";
+        badgePeage.className = "text-xs font-semibold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20";
+        resultCard.className = "md:col-span-5 flex flex-col justify-start bg-slate-800/80 border border-blue-500/20 rounded-2xl p-6 shadow-xl transition-colors duration-300";
+        vehicleBadge.className = "text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-blue-500/10 text-blue-400 border border-blue-500/20";
+        totalPriceEl.className = "text-4xl sm:text-5xl font-extrabold text-blue-400 tracking-tight tabular-nums transition-colors duration-300";
+        detailEngagementRow.className = "order-1 flex justify-between text-blue-300 text-xs";
+        detailPeageRow.className = "order-3 flex justify-between text-blue-300 text-xs";
+      }
+
+      // Mise à jour des sous-libellés des créneaux
+      subLabelJour.textContent = `${formatEuro(config.rates.jour.base)} forfait + ${config.rates.jour.km.toFixed(2).replace('.', ',')} €/km`;
+      subLabelWeekend.textContent = `${formatEuro(config.rates.weekend.base)} forfait + ${config.rates.weekend.km.toFixed(2).replace('.', ',')} €/km`;
+      subLabelNuit.textContent = `${formatEuro(config.rates.nuit.base)} forfait + ${config.rates.nuit.km.toFixed(2).replace('.', ',')} €/km`;
+
+      // Gestion du supplément SAMU (uniquement Ambulance, placé entre Engagement et Péage)
+      if (config.hasSamu) {
+        samuWrapper.classList.remove('hidden');
+      } else {
+        samuWrapper.classList.add('hidden');
+        checkSamu.checked = false;
+      }
+
+      updateRateButtonsStyle();
+      calculate();
+    }
+
+    function updateRateButtonsStyle() {
+      const activeBg = currentMode === 'vsl' ? 'bg-teal-600/20' : 'bg-blue-600/20';
+      const activeBorder = currentMode === 'vsl' ? 'border-teal-500' : 'border-blue-500';
+
+      rateBtns.forEach(btn => {
+        const isSelected = btn.getAttribute('data-rate') === selectedRateKey;
+        btn.classList.remove('bg-blue-600/20', 'border-blue-500', 'bg-teal-600/20', 'border-teal-500', 'border-2', 'text-white', 'bg-slate-900', 'border-slate-700', 'text-slate-400');
+        
+        if (isSelected) {
+          btn.classList.add(activeBg, 'border-2', activeBorder, 'text-white');
+        } else {
+          btn.classList.add('bg-slate-900', 'border', 'border-slate-700', 'text-slate-400');
+        }
+      });
+    }
+
+    btnModeAmbulance.addEventListener('click', () => setMode('ambulance'));
+    btnModeVsl.addEventListener('click', () => setMode('vsl'));
+
+    // Mise à jour automatique de la distance si le trajet est connu
+    function updateDistance() {
+      const dep = departSelect.value;
+      const arr = arriveeSelect.value;
+      
+      if (dep && arr && DISTANCES[dep] && DISTANCES[dep][arr] !== undefined) {
+        distanceInput.value = DISTANCES[dep][arr];
+      }
+      calculate();
+    }
+
+    departSelect.addEventListener('change', updateDistance);
+    arriveeSelect.addEventListener('change', updateDistance);
+
+    // Sélection du bouton tarif
+    rateBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedRateKey = btn.getAttribute('data-rate');
+        updateRateButtonsStyle();
+        calculate();
+      });
+    });
+
+    distanceInput.addEventListener('input', () => {
+      departSelect.value = "";
+      arriveeSelect.value = "";
+      calculate();
+    });
+    
+    checkEngagement.addEventListener('change', calculate);
+    checkSamu.addEventListener('change', calculate);
+    checkPeage.addEventListener('change', calculate);
+
+    function calculate() {
+      const config = PRICING[currentMode];
+      const rate = config.rates[selectedRateKey];
+      const distance = parseFloat(distanceInput.value) || 0;
+
+      const suppEngagement = checkEngagement.checked ? 50 : 0;
+      const suppSamu = (config.hasSamu && checkSamu.checked) ? 50 : 0;
+      const suppPeage = checkPeage.checked ? 6.10 : 0;
+      const totalSupplements = suppEngagement + suppSamu + suppPeage;
+
+      const kmCost = distance * rate.km;
+      const total = rate.base + kmCost + totalSupplements;
+
+      totalPriceEl.textContent = formatEuro(total);
+      detailBaseEl.textContent = formatEuro(rate.base);
+      detailKmQtyEl.textContent = distance;
+      detailKmCostEl.textContent = formatEuro(kmCost);
+      detailKmRateEl.textContent = rate.km.toFixed(2).replace('.', ',');
+
+      if (suppEngagement > 0 || suppSamu > 0 || suppPeage > 0) {
+        detailSupplementsRow.classList.remove('hidden');
+      } else {
+        detailSupplementsRow.classList.add('hidden');
+      }
+
+      detailEngagementRow.classList.toggle('hidden', suppEngagement === 0);
+      detailSamuRow.classList.toggle('hidden', suppSamu === 0);
+      detailPeageRow.classList.toggle('hidden', suppPeage === 0);
+
+      rateBadgeEl.textContent = rate.label;
+      rateBadgeEl.className = `text-xs border font-medium px-2.5 py-1 rounded-full ${rate.badge}`;
+    }
+
+    // Initialisation
+    setMode('ambulance');
+  </script>
+</body>
+</html>
