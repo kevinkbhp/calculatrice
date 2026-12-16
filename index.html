@@ -132,7 +132,7 @@
                 <i class="fa-solid fa-sun text-amber-400 text-lg w-6 text-center"></i>
                 <div class="text-left">
                   <span class="font-semibold text-sm block">Jour (08h - 20h)</span>
-                  <span id="subLabelJour" class="text-[11px] text-slate-400 block">100,00 € forfait + 6,00 €/km</span>
+                  <span id="subLabelJour" class="text-[11px] text-slate-400 block">110,00 € forfait + 6,50 €/km</span>
                 </div>
               </div>
             </button>
@@ -142,7 +142,7 @@
                 <i class="fa-solid fa-calendar-week text-emerald-400 text-lg w-6 text-center"></i>
                 <div class="text-left">
                   <span class="font-semibold text-sm block">Week-end & Férié</span>
-                  <span id="subLabelWeekend" class="text-[11px] text-slate-400 block">150,00 € forfait + 9,00 €/km</span>
+                  <span id="subLabelWeekend" class="text-[11px] text-slate-400 block">165,00 € forfait + 9,75 €/km</span>
                 </div>
               </div>
             </button>
@@ -152,7 +152,7 @@
                 <i class="fa-solid fa-moon text-indigo-400 text-lg w-6 text-center"></i>
                 <div class="text-left">
                   <span class="font-semibold text-sm block">Nuit (20h - 08h)</span>
-                  <span id="subLabelNuit" class="text-[11px] text-slate-400 block">175,00 € forfait + 10,50 €/km</span>
+                  <span id="subLabelNuit" class="text-[11px] text-slate-400 block">192,50 € forfait + 11,38 €/km</span>
                 </div>
               </div>
             </button>
@@ -171,7 +171,7 @@
                 <input type="checkbox" id="checkEngagement" class="w-4 h-4 rounded bg-slate-800 border-slate-600 text-blue-600 focus:ring-blue-500 focus:ring-offset-slate-900">
                 <span class="text-sm font-medium text-slate-200">Forfait engagement</span>
               </div>
-              <span id="badgeEngagement" class="text-xs font-semibold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">+50,00 €</span>
+              <span id="badgeEngagement" class="text-xs font-semibold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">+55,00 €</span>
             </label>
 
             <!-- 2. Supplément SAMU (Uniquement Ambulance) -->
@@ -180,7 +180,7 @@
                 <input type="checkbox" id="checkSamu" class="w-4 h-4 rounded bg-slate-800 border-slate-600 text-blue-600 focus:ring-blue-500 focus:ring-offset-slate-900">
                 <span class="text-sm font-medium text-slate-200">Supplément SAMU</span>
               </div>
-              <span class="text-xs font-semibold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">+50,00 €</span>
+              <span id="badgeSamu" class="text-xs font-semibold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">+55,00 €</span>
             </label>
 
             <!-- 3. Péage (Albe / Chambé) -->
@@ -212,7 +212,7 @@
 
           <div class="space-y-1">
             <div id="totalPrice" class="text-4xl sm:text-5xl font-extrabold text-blue-400 tracking-tight tabular-nums transition-colors duration-300">
-              100,00 €
+              110,00 €
             </div>
             <p class="text-xs text-slate-400">Total calculé</p>
           </div>
@@ -221,24 +221,24 @@
           <div class="space-y-2.5 pt-4 border-t border-slate-700/60 text-sm">
             <div class="flex justify-between text-slate-300">
               <span class="text-slate-400">Forfait fixe :</span>
-              <span id="detailBase" class="font-medium text-white tabular-nums">100,00 €</span>
+              <span id="detailBase" class="font-medium text-white tabular-nums">110,00 €</span>
             </div>
             <div class="flex justify-between text-slate-300">
               <span class="text-slate-400">Distance (<span id="detailKmQty">0</span> km) :</span>
               <span id="detailKmCost" class="font-medium text-white tabular-nums">0,00 €</span>
             </div>
             <div class="text-[11px] text-slate-500 text-right tabular-nums">
-              (<span id="detailKmRate">6,00</span> € / km)
+              (<span id="detailKmRate">6,50</span> € / km)
             </div>
 
             <div id="detailSupplementsRow" class="hidden pt-2 border-t border-slate-700/40 flex flex-col gap-1.5">
               <div id="detailEngagementRow" class="hidden order-1 flex justify-between text-blue-300 text-xs">
                 <span>Forfait engagement :</span>
-                <span class="font-medium tabular-nums">+50,00 €</span>
+                <span id="detailEngagementVal" class="font-medium tabular-nums">+55,00 €</span>
               </div>
               <div id="detailSamuRow" class="hidden order-2 flex justify-between text-blue-300 text-xs">
                 <span>Supplément SAMU :</span>
-                <span class="font-medium tabular-nums">+50,00 €</span>
+                <span id="detailSamuVal" class="font-medium tabular-nums">+55,00 €</span>
               </div>
               <div id="detailPeageRow" class="hidden order-3 flex justify-between text-blue-300 text-xs">
                 <span>Péage (Albe / Chambé) :</span>
@@ -279,18 +279,22 @@
         title: "Calculatrice Tarif Ambulance",
         badge: "Ambulance",
         hasSamu: true,
+        engagementPrice: 55.00,
+        samuPrice: 55.00,
         accent: "blue",
         iconSvg: `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10H6"/><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 16.382 8H14"/><path d="M8 8v4"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>`,
         rates: {
-          jour: { base: 100.00, km: 6.00, label: 'Jour (08h - 20h)', badge: 'bg-amber-500/10 text-amber-400 border-amber-500/20' },
-          weekend: { base: 150.00, km: 9.00, label: 'Week-end & Férié', badge: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
-          nuit: { base: 175.00, km: 10.50, label: 'Nuit (20h - 08h)', badge: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' }
+          jour: { base: 110.00, km: 6.50, label: 'Jour (08h - 20h)', badge: 'bg-amber-500/10 text-amber-400 border-amber-500/20' },
+          weekend: { base: 165.00, km: 9.75, label: 'Week-end & Férié', badge: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
+          nuit: { base: 192.50, km: 11.38, label: 'Nuit (20h - 08h)', badge: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' }
         }
       },
       vsl: {
         title: "Calculatrice Tarif VSL",
         badge: "VSL",
         hasSamu: false,
+        engagementPrice: 50.00,
+        samuPrice: 0,
         accent: "teal",
         iconSvg: `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/><path d="M10 4v2"/><path d="M9 5h2"/></svg>`,
         rates: {
@@ -326,6 +330,7 @@
     const checkPeage = document.getElementById('checkPeage');
     const samuWrapper = document.getElementById('samuWrapper');
     const badgeEngagement = document.getElementById('badgeEngagement');
+    const badgeSamu = document.getElementById('badgeSamu');
     const badgePeage = document.getElementById('badgePeage');
 
     const resultCard = document.getElementById('resultCard');
@@ -339,7 +344,9 @@
     
     const detailSupplementsRow = document.getElementById('detailSupplementsRow');
     const detailEngagementRow = document.getElementById('detailEngagementRow');
+    const detailEngagementVal = document.getElementById('detailEngagementVal');
     const detailSamuRow = document.getElementById('detailSamuRow');
+    const detailSamuVal = document.getElementById('detailSamuVal');
     const detailPeageRow = document.getElementById('detailPeageRow');
 
     function formatEuro(val) {
@@ -388,13 +395,19 @@
         headerIconBox.className = "w-12 h-12 shrink-0 rounded-xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400 shadow-lg shadow-blue-500/10 transition-colors duration-300";
         routeTitle.className = "text-sm font-medium text-blue-400 flex items-center space-x-2 transition-colors";
         badgeEngagement.className = "text-xs font-semibold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20";
+        badgeSamu.className = "text-xs font-semibold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20";
         badgePeage.className = "text-xs font-semibold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20";
         resultCard.className = "md:col-span-5 flex flex-col justify-start bg-slate-800/80 border border-blue-500/20 rounded-2xl p-6 shadow-xl transition-colors duration-300";
         vehicleBadge.className = "text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-blue-500/10 text-blue-400 border border-blue-500/20";
         totalPriceEl.className = "text-4xl sm:text-5xl font-extrabold text-blue-400 tracking-tight tabular-nums transition-colors duration-300";
         detailEngagementRow.className = "order-1 flex justify-between text-blue-300 text-xs";
+        detailSamuRow.className = "order-2 flex justify-between text-blue-300 text-xs";
         detailPeageRow.className = "order-3 flex justify-between text-blue-300 text-xs";
       }
+
+      // Mise à jour des badges de suppléments selon le véhicule
+      badgeEngagement.textContent = `+${formatEuro(config.engagementPrice)}`;
+      detailEngagementVal.textContent = `+${formatEuro(config.engagementPrice)}`;
 
       // Mise à jour des sous-libellés des créneaux
       subLabelJour.textContent = `${formatEuro(config.rates.jour.base)} forfait + ${config.rates.jour.km.toFixed(2).replace('.', ',')} €/km`;
@@ -404,6 +417,8 @@
       // Gestion du supplément SAMU (uniquement Ambulance, placé entre Engagement et Péage)
       if (config.hasSamu) {
         samuWrapper.classList.remove('hidden');
+        badgeSamu.textContent = `+${formatEuro(config.samuPrice)}`;
+        detailSamuVal.textContent = `+${formatEuro(config.samuPrice)}`;
       } else {
         samuWrapper.classList.add('hidden');
         checkSamu.checked = false;
@@ -470,8 +485,8 @@
       const rate = config.rates[selectedRateKey];
       const distance = parseFloat(distanceInput.value) || 0;
 
-      const suppEngagement = checkEngagement.checked ? 50 : 0;
-      const suppSamu = (config.hasSamu && checkSamu.checked) ? 50 : 0;
+      const suppEngagement = checkEngagement.checked ? config.engagementPrice : 0;
+      const suppSamu = (config.hasSamu && checkSamu.checked) ? config.samuPrice : 0;
       const suppPeage = checkPeage.checked ? 6.10 : 0;
       const totalSupplements = suppEngagement + suppSamu + suppPeage;
 
